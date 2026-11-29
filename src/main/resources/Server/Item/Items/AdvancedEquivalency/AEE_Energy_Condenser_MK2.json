@@ -17,7 +17,6 @@
       { "ItemId": "Ingredient_Voidheart", "Quantity": 1 }
     ],
     "BenchRequirement": [
-      { "Id": "Arcanebench", "Type": "Crafting", "Categories": ["Arcane_Misc"] },
       { "Id": "Alchemybench", "Type": "Crafting", "Categories": ["AEE_Alchemy"], "RequiredTierLevel": 2 }
     ],
     "TimeSeconds": 6

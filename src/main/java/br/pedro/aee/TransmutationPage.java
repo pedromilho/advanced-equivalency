@@ -96,6 +96,10 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     private String notice = "";
     private boolean active;
 
+    TransmutationPage(PlayerRef player, AdvancedEquivalencyPlugin plugin, World world) {
+        this(player, plugin, world, null);
+    }
+
     TransmutationPage(PlayerRef player, AdvancedEquivalencyPlugin plugin, World world, BlockPosition target) {
         super(player, CustomPageLifetime.CanDismissOrCloseThroughInteraction, CODEC);
         this.plugin = plugin;
@@ -154,7 +158,9 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
 
         ui.append(UI + "Transmutation.ui");
         ui.append("#PageTooltipHost", UI + "StorageTooltip.ui");
-        ui.set("#Heading.Text", tr("Mesa de Transmutação", "Transmutation Table"));
+        ui.set("#Heading.Text", target == null
+            ? tr("Tablet de Transmutação", "Transmutation Tablet")
+            : tr("Mesa de Transmutação", "Transmutation Table"));
         ui.set("#BurnTitle.Text", tr("QUEIMA", "BURN"));
         ui.set("#TradeTitle.Text", tr("TROCA", "TRANSMUTE"));
         ui.set("#InventoryTitle.Text", tr("Inventário", "Inventory"));
@@ -417,7 +423,9 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     }
 
     private boolean valid(Ref<EntityStore> ref, Store<EntityStore> store) {
-        if (!AdvancedEquivalencyPlugin.canAccess(ref, store, world, target)) return false;
+        boolean access = target == null ? AdvancedEquivalencyPlugin.canAccessTablet(ref, store, world)
+            : AdvancedEquivalencyPlugin.canAccess(ref, store, world, target);
+        if (!access) return false;
         var player = store.getComponent(ref, Player.getComponentType());
         if (player == null) return false;
         var manager = player.getWindowManager();

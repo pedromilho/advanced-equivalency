@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
 import com.hypixel.hytale.server.core.io.adapter.PacketWatcher;
 import com.hypixel.hytale.server.core.io.handlers.game.GamePacketHandler;
 import com.hypixel.hytale.server.core.io.handlers.game.InventoryPacketHandler;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.i18n.I18nModule;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
@@ -35,6 +36,7 @@ import java.util.OptionalLong;
 
 public final class AdvancedEquivalencyPlugin extends JavaPlugin {
     static final String TABLE = "AEE_Transmutation_Table";
+    static final String TABLET = "AEE_Transmutation_Tablet";
     private ComponentType<EntityStore, AlchemyKnowledge> knowledgeType;
     private ComponentType<ChunkStore, EnergyCondenser> condenserType;
     private volatile EmcConfiguration configuration;
@@ -59,6 +61,8 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
             OpenAlchemicalChest.class, OpenAlchemicalChest.codec(this));
         getCodecRegistry(Interaction.CODEC).register("AEE_OpenTransmutationTable",
             OpenTransmutationTable.class, OpenTransmutationTable.codec(this));
+        getCodecRegistry(Interaction.CODEC).register("AEE_OpenTransmutationTablet",
+            OpenTransmutationTablet.class, OpenTransmutationTablet.codec(this));
         var chunks = getChunkStoreRegistry();
         condenserType = chunks.registerComponent(EnergyCondenser.class, "AEE_EnergyCondenser", EnergyCondenser.CODEC);
         chunks.registerSystem(new EnergyCondenser.Ticking(this, condenserType));
@@ -158,6 +162,12 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
     static boolean canAccess(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor,
                              World world, BlockPosition target) {
         return canAccess(ref, accessor, world, target, TABLE);
+    }
+
+    static boolean canAccessTablet(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor, World world) {
+        if (!ref.isValid() || ref.getStore().getExternalData().getWorld() != world) return false;
+        var inventory = InventoryComponent.getCombined(accessor, ref, InventoryComponent.STORAGE_HOTBAR_BACKPACK);
+        return inventory != null && inventory.countItemStacks(stack -> TABLET.equals(stack.getItemId())) > 0;
     }
 
     static boolean canAccess(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor,

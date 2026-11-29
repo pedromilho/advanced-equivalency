@@ -1,0 +1,32 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.AEE_Transmutation_Tablet.name",
+    "Description": "server.items.AEE_Transmutation_Tablet.description"
+  },
+  "Model": "Items/AdvancedEquivalency/TransmutationTablet.blockymodel",
+  "Texture": "Items/AdvancedEquivalency/TransmutationTablet.png",
+  "Icon": "Icons/Items/AdvancedEquivalency/TransmutationTabletIcon.png",
+  "Categories": ["Items.Tools"],
+  "PlayerAnimationsId": "Item",
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "Quality": "Rare",
+  "MaxStack": 1,
+  "Interactions": {
+    "Secondary": {
+      "Interactions": [
+        { "Type": "AEE_OpenTransmutationTablet" }
+      ]
+    }
+  },
+  "Recipe": {
+    "Input": [
+      { "ItemId": "AEE_Transmutation_Table", "Quantity": 1 },
+      { "ItemId": "Ingredient_Bar_Gold", "Quantity": 4 },
+      { "ItemId": "Ingredient_Void_Essence", "Quantity": 8 }
+    ],
+    "BenchRequirement": [
+      { "Id": "Alchemybench", "Type": "Crafting", "Categories": ["AEE_Alchemy"], "RequiredTierLevel": 2 }
+    ],
+    "TimeSeconds": 4
+  }
+}
