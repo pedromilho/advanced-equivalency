@@ -24,6 +24,11 @@ final class EmcValues {
         return prices.getOrDefault(item, 0L);
     }
 
+    static long stackTotal(long unit, long quantity) {
+        if (unit <= 0 || quantity <= 0) return 0;
+        return quantity > Long.MAX_VALUE / unit ? Long.MAX_VALUE : unit * quantity;
+    }
+
     long size() {
         return prices.size();
     }

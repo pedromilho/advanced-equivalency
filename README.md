@@ -13,6 +13,8 @@ Find the recipes in the **Advanced Equivalency** tab of the Alchemist's Workbenc
 Use `/advancedequivalency` or `/aee` to edit item EMC values. The world owner and players with the `advancedequivalency.config` permission can save changes. Grant `advancedequivalency.readonly` for read-only access.
 The world owner and players with both editor access and `advancedequivalency.permissions` can grant Modify or Read-only access from **Player Permissions**.
 
+Tooltips show the EMC per item and add **Stack EMC** for stacks of two or more items with an EMC value. Other server mods can query the configured values on the `Pedro:Advanced Equivalency` plugin with `getItemEmc(String itemId)` and `getStackEmc(String itemId, long quantity)`.
+
 ## Build and install
 
 With JDK 25 on your PATH and the `HytaleServer.jar` from Hytale 0.7.7, run this command in PowerShell.

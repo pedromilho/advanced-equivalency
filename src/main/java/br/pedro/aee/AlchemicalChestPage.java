@@ -310,7 +310,7 @@ final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> 
             }
         }
         tooltip.render(ui, item, language, x, y, SLOT_SIZE, FRAME_WIDTH, FRAME_HEIGHT,
-            EmcTooltips.line(Transmutation.burnValue(item, plugin.emcValues())));
+            ItemStack.isEmpty(item) ? "" : EmcTooltips.lines(Transmutation.burnValue(item, plugin.emcValues()), item.getQuantity()));
     }
 
     private void flush(UICommandBuilder ui, UIEventBuilder events) {

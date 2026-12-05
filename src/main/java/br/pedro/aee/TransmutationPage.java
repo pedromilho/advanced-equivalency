@@ -535,7 +535,7 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
                 case TRADE -> plugin.emcValues().get(item.getItemId());
                 default -> Transmutation.burnValue(item, plugin.emcValues());
             };
-            extra = value > 0 ? valueLabel(value) : tr("Sem EMC", "No EMC");
+            extra = value > 0 ? EmcTooltips.lines(value, item.getQuantity()) : tr("Sem EMC", "No EMC");
         }
         tooltip.render(ui, item, language, x, y, size, 980, 714, extra);
     }

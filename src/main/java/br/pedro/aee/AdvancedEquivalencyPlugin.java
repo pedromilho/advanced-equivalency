@@ -8,6 +8,7 @@ import com.hypixel.hytale.protocol.Packet;
 import com.hypixel.hytale.protocol.SmartMoveType;
 import com.hypixel.hytale.protocol.packets.inventory.SmartMoveItemStack;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.io.ServerManager;
 import com.hypixel.hytale.server.core.io.adapter.PacketAdapters;
 import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
@@ -156,6 +157,11 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
         return itemId == null ? 0 : emcValues().get(itemId);
     }
 
+    /** Returns the configured EMC for the quantity, capped at Long.MAX_VALUE. */
+    public long getStackEmc(String itemId, long quantity) {
+        return EmcValues.stackTotal(getItemEmc(itemId), quantity);
+    }
+
     Map<String, Long> emcOverrides() {
         return configuration.snapshot().overrides();
     }
@@ -165,10 +171,32 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
         var i18n = I18nModule.get();
         for (var player : Universe.get().getPlayers()) {
             i18n.queueTranslations(player.getPacketHandler(), i18n.resolveLanguage(player.getLanguage()));
+            refreshStackTooltips(player);
         }
         TransmutationPage.refreshPrices();
         CondenserPage.refreshPrices();
         return true;
+    }
+
+    private static void refreshStackTooltips(PlayerRef playerRef) {
+        var ref = playerRef.getReference();
+        if (ref == null || !ref.isValid()) return;
+        var store = ref.getStore();
+        store.getExternalData().getWorld().execute(() -> {
+            if (!ref.isValid()) return;
+            for (var type : List.of(InventoryComponent.Storage.getComponentType(),
+                    InventoryComponent.Hotbar.getComponentType(), InventoryComponent.Armor.getComponentType(),
+                    InventoryComponent.Tool.getComponentType(), InventoryComponent.Utility.getComponentType(),
+                    InventoryComponent.Backpack.getComponentType(), InventoryComponent.AbilitySlots.getComponentType(),
+                    InventoryComponent.RuneBag.getComponentType())) {
+                var inventory = store.getComponent(ref, type);
+                if (inventory != null) inventory.markDirty();
+            }
+            var player = store.getComponent(ref, Player.getComponentType());
+            if (player == null) return;
+            var windows = player.getWindowManager();
+            windows.getWindows().forEach(window -> windows.markWindowChanged(window.getId()));
+        });
     }
 
     ComponentType<ChunkStore, EnergyCondenser> condenserType() {

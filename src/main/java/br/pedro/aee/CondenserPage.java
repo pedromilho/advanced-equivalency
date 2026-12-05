@@ -398,7 +398,7 @@ final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
         }
         long emc = Transmutation.burnValue(item, plugin.emcValues());
         tooltip.render(ui, item, language, x, y, size, 1040, 674,
-            emc > 0 ? numbers.format(emc) + " EMC " + tr("cada", "each") : tr("Sem EMC", "No EMC"));
+            emc > 0 ? EmcTooltips.lines(emc, item.getQuantity()) : tr("Sem EMC", "No EMC"));
     }
 
     @Override
