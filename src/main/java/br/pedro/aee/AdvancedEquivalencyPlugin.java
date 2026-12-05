@@ -4,6 +4,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.BlockPosition;
+import com.hypixel.hytale.protocol.Packet;
 import com.hypixel.hytale.protocol.SmartMoveType;
 import com.hypixel.hytale.protocol.packets.inventory.SmartMoveItemStack;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
@@ -11,6 +12,7 @@ import com.hypixel.hytale.server.core.io.ServerManager;
 import com.hypixel.hytale.server.core.io.adapter.PacketAdapters;
 import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
 import com.hypixel.hytale.server.core.io.adapter.PacketWatcher;
+import com.hypixel.hytale.server.core.io.adapter.PlayerPacketFilter;
 import com.hypixel.hytale.server.core.io.handlers.game.GamePacketHandler;
 import com.hypixel.hytale.server.core.io.handlers.game.InventoryPacketHandler;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
@@ -21,6 +23,7 @@ import com.hypixel.hytale.server.core.permissions.PermissionsModule;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
@@ -40,6 +43,7 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
     private ComponentType<EntityStore, AlchemyKnowledge> knowledgeType;
     private ComponentType<ChunkStore, EnergyCondenser> condenserType;
     private volatile EmcConfiguration configuration;
+    private PacketFilter quickMovePackets;
     private PacketFilter tooltipPackets;
 
     public AdvancedEquivalencyPlugin(JavaPluginInit init) {
@@ -68,7 +72,7 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
         chunks.registerSystem(new EnergyCondenser.Ticking(this, condenserType));
         getCodecRegistry(Interaction.CODEC).register("AEE_OpenEnergyCondenser",
             OpenEnergyCondenser.class, OpenEnergyCondenser.codec(this));
-        // Single-player connections dispatch directly to the game handler, bypassing PacketAdapters.
+        // Quiche connections can dispatch directly to the game handler, bypassing PacketAdapters.
         ServerManager.get().registerSubPacketHandlers(handler -> () -> {
             if (!(handler instanceof GamePacketHandler game)) return;
             var inventory = game.getSubPacketHandler(InventoryPacketHandler.class);
@@ -76,12 +80,16 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
             game.registerHandler(SmartMoveItemStack.PACKET_ID, packet -> {
                 var move = (SmartMoveItemStack) packet;
                 var player = game.getPlayerRef();
-                if (player != null && move.moveType == SmartMoveType.PutInHotbarOrWindow
-                    && (TransmutationPage.handleSmartMove(player, move.fromSectionId, move.fromSlotId)
-                        || CondenserPage.handleSmartMove(player, move.fromSectionId, move.fromSlotId))) return;
-                if (player != null) inventory.handle(move);
+                if (player != null && !handleQuickMove(player, move)) inventory.handle(move);
             });
         });
+    }
+
+    private static boolean handleQuickMove(PlayerRef player, Packet packet) {
+        return player != null && packet instanceof SmartMoveItemStack move
+            && move.moveType == SmartMoveType.PutInHotbarOrWindow
+            && (TransmutationPage.handleSmartMove(player, move.fromSectionId, move.fromSlotId)
+                || CondenserPage.handleSmartMove(player, move.fromSectionId, move.fromSlotId));
     }
 
     private void importLegacySettings() {
@@ -119,6 +127,8 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
         try {
             configuration = new EmcConfiguration(getDataDirectory());
             var tooltips = new EmcTooltips(this::emcValues);
+            // Netty invokes this before dispatching to a handler another mod may replace.
+            quickMovePackets = PacketAdapters.registerInbound((PlayerPacketFilter) AdvancedEquivalencyPlugin::handleQuickMove);
             tooltipPackets = PacketAdapters.registerOutbound((PacketWatcher) (handler, packet) -> tooltips.decorate(packet));
             getLogger().atInfo().log("Loaded %d transmutable item types.", emcValues().size());
         } catch (IOException | IllegalArgumentException error) {
@@ -128,6 +138,7 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
 
     @Override
     protected void shutdown() {
+        if (quickMovePackets != null) PacketAdapters.deregisterInbound(quickMovePackets);
         if (tooltipPackets != null) PacketAdapters.deregisterOutbound(tooltipPackets);
     }
 
@@ -138,6 +149,11 @@ public final class AdvancedEquivalencyPlugin extends JavaPlugin {
     EmcValues emcValues() {
         var current = configuration;
         return current == null ? EmcValues.EMPTY : current.snapshot().values();
+    }
+
+    /** Returns the configured per-item EMC shown in the native tooltip, or zero if none is assigned. */
+    public long getItemEmc(String itemId) {
+        return itemId == null ? 0 : emcValues().get(itemId);
     }
 
     Map<String, Long> emcOverrides() {

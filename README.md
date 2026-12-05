@@ -21,6 +21,6 @@ With JDK 25 on your PATH and the `HytaleServer.jar` from Hytale 0.7.7, run this 
 .\build.ps1 -ServerJar 'path\to\HytaleServer.jar'
 ```
 
-Copy `dist/AdvancedEquivalency-0.1.1.jar` to `UserData/Mods/` and enable the mod in your world's settings. For a dedicated server, put the JAR in `mods/` and restart the server.
+Copy `dist/AdvancedEquivalency-1.0.0.jar` to `UserData/Mods/` and enable the mod in your world's settings. For a dedicated server, put the JAR in `mods/` and restart the server.
 
 When upgrading from a previous build, remove the old JAR before launching. The mod imports existing EMC and permission command settings and migrates permission keys in Hytale's built-in provider. If you use a third-party permission provider, update its keys to the names above.
