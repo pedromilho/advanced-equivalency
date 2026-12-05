@@ -8,5 +8,6 @@ ItemGrid #PlayerGrid {
   InfoDisplay: None;
   ShowScrollbar: true;
   ScrollbarStyle: $C.@DefaultScrollbarStyle;
+  TextTooltipShowDelay: 0.15;
   Style: @Slots;
 }

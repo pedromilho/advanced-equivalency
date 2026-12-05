@@ -44,7 +44,8 @@ $C.@Container {
         Group #CatalogScroll {
           FlexWeight: 1;
           LayoutMode: TopScrolling;
-          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          MouseWheelScrollBehaviour: VerticalOnly;
+          ScrollbarStyle: ( ...$C.@DefaultScrollbarStyle, Size: 10, Spacing: 8 );
           Label #Empty { Visible: false; Anchor: (Height: 36); Style: (FontSize: 14, TextColor: #a8b6c6); }
           Group #PlayerColumns {
             Visible: false;

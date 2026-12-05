@@ -44,13 +44,16 @@ Group #TableRoot {
           }
 
           $C.@TextField #Search { Anchor: (Left: 12, Top: 42, Width: 355, Height: 34); }
-          $C.@SmallSecondaryTextButton #Affordable { Anchor: (Left: 375, Top: 42, Width: 140, Height: 34); }
-          $C.@SmallSecondaryTextButton #Limit { Anchor: (Left: 523, Top: 42, Width: 123, Height: 34); }
-          Group #TradeHost { Anchor: (Left: 12, Top: 88, Width: 634, Height: 194); }
-          Group #TradeTrack {
-            Anchor: (Left: 12, Top: 274, Width: 634, Height: 8);
-            Background: (TexturePath: "../Common/Scrollbar.png", Border: 3);
-            HitTestVisible: false;
+          $C.@SmallSecondaryTextButton #ShowAll { Anchor: (Left: 375, Top: 42, Width: 140, Height: 34); }
+          $C.@SmallSecondaryTextButton #Affordable { Anchor: (Left: 523, Top: 42, Width: 123, Height: 34); }
+          Group #TradeScroll {
+            Anchor: (Left: 12, Top: 88, Width: 634, Height: 196);
+            LayoutMode: LeftScrolling;
+            HitTestVisible: true;
+            MouseWheelScrollBehaviour: HorizontalOnly;
+            ScrollbarStyle: ( ...$C.@DefaultScrollbarStyle, Spacing: 8, Size: 10 );
+            KeepScrollPosition: true;
+            Group #TradeCanvas { Anchor: (Width: 634, Height: 177); }
           }
 
           @Note #Selection { Anchor: (Left: 12, Top: 285, Width: 504, Height: 38); }

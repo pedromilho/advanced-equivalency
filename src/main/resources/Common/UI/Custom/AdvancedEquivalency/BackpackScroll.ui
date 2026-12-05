@@ -1,0 +1,11 @@
+$C = "../Common.ui";
+
+Group {
+  Anchor: (Full: 0);
+  LayoutMode: TopScrolling;
+  HitTestVisible: true;
+  MouseWheelScrollBehaviour: VerticalOnly;
+  ScrollbarStyle: ( ...$C.@DefaultScrollbarStyle, Size: 10, Spacing: 8 );
+  KeepScrollPosition: true;
+  Group #BackpackCanvas { Anchor: (Width: 392, Height: 40); }
+}

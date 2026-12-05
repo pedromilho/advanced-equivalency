@@ -46,7 +46,7 @@ final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> 
         InventoryGestures.CHEST, new Grid("#ChestHost", "#ChestGrid", "ChestGrid.ui", 13, 17, 118, 8),
         InventoryGestures.STORAGE, new Grid("#InventoryHost", "#PlayerGrid", "ChestPlayerGrid.ui", 9, 608, 77, 4),
         InventoryGestures.HOTBAR, new Grid("#HotbarHost", "#PlayerGrid", "ChestPlayerGrid.ui", 9, 608, 289, 1),
-        InventoryGestures.BACKPACK, new Grid("#BackpackHost", "#PlayerGrid", "ChestPlayerGrid.ui", 9, 608, 369, 2)
+        InventoryGestures.BACKPACK, new Grid(BackpackScroll.CANVAS, "#PlayerGrid", "ChestPlayerGrid.ui", 9, 608, 369, 2)
     );
 
     private final World world;
@@ -113,6 +113,7 @@ final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> 
 
         ui.append(UI + "AlchemicalChest.ui");
         ui.append("#PageTooltipHost", UI + "StorageTooltip.ui");
+        BackpackScroll.mount(ui, sections.get(InventoryGestures.BACKPACK));
         ui.set("#Heading.Text", tr("Baú Alquímico", "Alchemical Chest"));
         ui.set("#InventoryTitle.Text", tr("Inventário", "Inventory"));
         ui.set("#HotbarTitle.Text", tr("Barra rápida", "Hotbar"));
@@ -147,6 +148,10 @@ final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> 
         ui.clear(grid.host);
         ui.append(grid.host, UI + grid.template);
         ui.set(selector + ".InventorySectionId", sections.get(key).nativeId());
+        if (key == InventoryGestures.BACKPACK) {
+            ui.set(selector + ".ShowScrollbar", false);
+            tooltip.primeScrollable(ui, selector);
+        }
         InventoryInput.bindGrid(events, selector, key, version, session);
         mounted.remove(key);
     }
@@ -309,8 +314,14 @@ final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> 
                 y = grid.y + Math.min(grid.visibleRows - 1, slot / grid.columns) * SLOT_PITCH;
             }
         }
-        tooltip.render(ui, item, language, x, y, SLOT_SIZE, FRAME_WIDTH, FRAME_HEIGHT,
-            ItemStack.isEmpty(item) ? "" : EmcTooltips.lines(Transmutation.burnValue(item, plugin.emcValues()), item.getQuantity()));
+        String extra = ItemStack.isEmpty(item) ? "" :
+            EmcTooltips.lines(Transmutation.burnValue(item, plugin.emcValues()), item.getQuantity());
+        if (!ItemStack.isEmpty(item) && hovered.grid() == InventoryGestures.BACKPACK) {
+            var grid = GRIDS.get(InventoryGestures.BACKPACK);
+            tooltip.renderScrollable(ui, grid.host + " " + grid.element, item, language, extra);
+        } else {
+            tooltip.render(ui, item, language, x, y, SLOT_SIZE, FRAME_WIDTH, FRAME_HEIGHT, extra);
+        }
     }
 
     private void flush(UICommandBuilder ui, UIEventBuilder events) {

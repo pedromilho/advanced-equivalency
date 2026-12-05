@@ -7,9 +7,7 @@ ItemGrid #TableGrid {
   AreItemsDraggable: true;
   DisplayItemQuantity: false;
   InfoDisplay: None;
-  ContentWidth: 634;
-  ShowScrollbar: true;
-  KeepScrollPosition: true;
-  ScrollbarStyle: (...$C.@DefaultScrollbarStyle, Size: 8);
+  ShowScrollbar: false;
+  TextTooltipShowDelay: 0.15;
   Style: @Slots;
 }

@@ -118,6 +118,7 @@ final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
 
         ui.append(UI + "Condenser.ui");
         ui.append("#PageTooltipHost", UI + "StorageTooltip.ui");
+        BackpackScroll.mount(ui, sections.get(BACKPACK));
         ui.set("#Heading.Text", tr("Condensador de Energia", "Energy Condenser")
             + (machine.advanced() ? " Tier 2" : " Tier 1"));
         ui.set("#MoldTitle.Text", tr("Molde", "Target"));
@@ -176,7 +177,7 @@ final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
         grids.put(MOLD, new Grid("#MoldHost", "#TableGrid", "BurnGrid.ui", 1, 68, 118, 60));
         grids.put(STORAGE, new Grid("#InventoryHost", "#PlayerGrid", "ChestPlayerGrid.ui", 9, playerLeft, 385, 40));
         grids.put(HOTBAR, new Grid("#HotbarHost", "#PlayerGrid", "ChestPlayerGrid.ui", 9, playerLeft, 566, 40));
-        grids.put(BACKPACK, new Grid("#BackpackHost", "#PlayerGrid", "ChestPlayerGrid.ui", 9, 566, 385, 40));
+        grids.put(BACKPACK, new Grid(BackpackScroll.CANVAS, "#PlayerGrid", "ChestPlayerGrid.ui", 9, 566, 385, 40));
     }
 
     private static Anchor anchor(int left, int top, int width, int height) {
@@ -194,6 +195,10 @@ final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
         ui.clear(grid.host);
         ui.append(grid.host, UI + grid.template);
         ui.set(grid.selector() + ".InventorySectionId", sections.get(key).nativeId());
+        if (key == BACKPACK) {
+            ui.set(grid.selector() + ".ShowScrollbar", false);
+            tooltip.primeScrollable(ui, grid.selector());
+        }
         if (key == INPUT || key == OUTPUT) ui.set(grid.selector() + ".SlotsPerRow", grid.columns);
         InventoryInput.bindGrid(events, grid.selector(), key, version, session);
         mounted.remove(key);
@@ -397,8 +402,12 @@ final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
             }
         }
         long emc = Transmutation.burnValue(item, plugin.emcValues());
-        tooltip.render(ui, item, language, x, y, size, 1040, 674,
-            emc > 0 ? EmcTooltips.lines(emc, item.getQuantity()) : tr("Sem EMC", "No EMC"));
+        String extra = emc > 0 ? EmcTooltips.lines(emc, item.getQuantity()) : tr("Sem EMC", "No EMC");
+        if (!ItemStack.isEmpty(item) && hovered.grid() == BACKPACK) {
+            tooltip.renderScrollable(ui, grids.get(BACKPACK).selector(), item, language, extra);
+        } else {
+            tooltip.render(ui, item, language, x, y, size, 1040, 674, extra);
+        }
     }
 
     @Override

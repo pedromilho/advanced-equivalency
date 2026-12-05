@@ -56,10 +56,10 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     private static final int TRADE = InventoryGestures.TRADE;
     private static final Map<Integer, Grid> GRIDS = Map.of(
         BURN, new Grid("#BurnHost", "BurnGrid.ui", 1, 125, 184, 1, 60),
-        TRADE, new Grid("#TradeHost", "TradeGrid.ui", VISIBLE_COLUMNS, 318, 138, TRADE_ROWS, 42),
+        TRADE, new Grid("#TradeCanvas", "TradeGrid.ui", VISIBLE_COLUMNS, 318, 138, TRADE_ROWS, 42),
         InventoryGestures.STORAGE, new Grid("#InventoryHost", "ChestPlayerGrid.ui", 9, 64, 443, 4, 40),
         InventoryGestures.HOTBAR, new Grid("#HotbarHost", "ChestPlayerGrid.ui", 9, 64, 624, 1, 40),
-        InventoryGestures.BACKPACK, new Grid("#BackpackHost", "ChestPlayerGrid.ui", 9, 520, 443, 4, 40)
+        InventoryGestures.BACKPACK, new Grid(BackpackScroll.CANVAS, "ChestPlayerGrid.ui", 9, 520, 443, 4, 40)
     );
 
     private final AdvancedEquivalencyPlugin plugin;
@@ -87,12 +87,11 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     private InventoryGestures.Slot hovered;
     private ItemContainer inventory;
     private int tradeColumns = VISIBLE_COLUMNS;
+    private int mountedTradeWidth;
     private int shownTradeSlots;
     private long shownReturnCost;
     private String targetItem;
     private String search = "";
-    private long priceLimit;
-    private boolean affordable = true;
     private String notice = "";
     private boolean active;
 
@@ -158,6 +157,8 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
 
         ui.append(UI + "Transmutation.ui");
         ui.append("#PageTooltipHost", UI + "StorageTooltip.ui");
+        BackpackScroll.mount(ui, sections.get(InventoryGestures.BACKPACK));
+        mountedTradeWidth = 0;
         ui.set("#Heading.Text", target == null
             ? tr("Tablet de Transmutação", "Transmutation Tablet")
             : tr("Mesa de Transmutação", "Transmutation Table"));
@@ -178,9 +179,11 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
         }
         ui.set("#Search.PlaceholderText", tr("Buscar itens aprendidos…", "Search learned items…"));
         ui.set("#Search.Value", search);
+        ui.set("#ShowAll.Text", tr("Mostrar todos", "Show all"));
+        ui.set("#Affordable.Text", tr("Só acessíveis", "Affordable"));
         ui.set("#Forget.Text", tr("Esquecer", "Forget"));
         for (int grid : sections.keySet()) mount(ui, events, grid);
-        for (String name : new String[] {"Affordable", "Limit", "Forget"}) {
+        for (String name : new String[] {"ShowAll", "Affordable", "Forget"}) {
             bind(events, "#" + name, CustomUIEventBindingType.Activating, EventData.of("Action", name));
         }
         bind(events, "#Search", CustomUIEventBindingType.ValueChanged,
@@ -218,6 +221,10 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
         ui.clear(grid.host);
         ui.append(grid.host, UI + grid.template);
         ui.set(selector + ".InventorySectionId", sections.get(key).nativeId());
+        if (key == TRADE || key == InventoryGestures.BACKPACK) {
+            ui.set(selector + ".ShowScrollbar", false);
+            tooltip.primeScrollable(ui, selector);
+        }
         InventoryInput.bindGrid(events, selector, key, version, session);
         mounted.remove(key);
     }
@@ -250,8 +257,14 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
             hovered = null;
             notice = "";
             switch (input.action()) {
-                case "Affordable" -> affordable = !affordable;
-                case "Limit" -> priceLimit = priceLimit == 0 ? limitSource(knowledge) : 0;
+                case "ShowAll", "Affordable" -> {
+                    boolean affordableOnly = "Affordable".equals(input.action());
+                    if (knowledge.affordableOnly != affordableOnly) {
+                        if (knowledge == empty) knowledge = store.addComponent(ref, plugin.knowledgeType());
+                        knowledge.affordableOnly = affordableOnly;
+                        markSave(ref, store);
+                    }
+                }
                 case "search" -> {
                     String query = input.search();
                     search = query.substring(0, Math.min(100, query.length())).strip().toLowerCase(Locale.ROOT);
@@ -460,8 +473,14 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
             String selector = GRIDS.get(key).selector();
             if (key == TRADE) {
                 ui.set(selector + ".SlotsPerRow", tradeColumns);
-                ui.set(selector + ".ContentWidth", Math.max(TRADE_VIEWPORT, tradeColumns * TRADE_PITCH));
-                ui.set("#TradeTrack.Visible", tradeColumns == VISIBLE_COLUMNS);
+                int width = Math.max(TRADE_VIEWPORT, tradeColumns * TRADE_PITCH - 3);
+                if (width != mountedTradeWidth) {
+                    var anchor = new Anchor();
+                    anchor.setWidth(Value.of(width));
+                    anchor.setHeight(Value.of(TRADE_ROWS * TRADE_PITCH - 3));
+                    ui.setObject("#TradeCanvas.Anchor", anchor);
+                    mountedTradeWidth = width;
+                }
             }
             ui.set(selector + ".Slots", slots);
             mounted.put(key, items.clone());
@@ -470,9 +489,8 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
         long unit = targetItem == null ? 0 : plugin.emcValues().get(targetItem);
         boolean known = unit > 0 && knowledge.items.contains(targetItem);
         ui.set("#Balance.Text", numbers.format(knowledge.emc) + " EMC");
-        ui.set("#Affordable.Text", affordable ? tr("Mostrar todos", "Show all") : tr("Só acessíveis", "Affordable only"));
-        ui.set("#Limit.Text", priceLimit == 0 ? tr("Fixar teto", "Set EMC cap") : "≤ " + numbers.format(priceLimit) + " EMC");
-        ui.set("#Limit.Disabled", priceLimit == 0 && limitSource(knowledge) <= 0);
+        ui.set("#ShowAll.Disabled", !knowledge.affordableOnly);
+        ui.set("#Affordable.Disabled", knowledge.affordableOnly);
         String selection = known ? itemName(targetItem) + "  ·  " + valueLabel(unit) : "";
         ui.set("#Selection.Text", notice.isEmpty() ? selection : notice);
         ui.set("#Forget.Disabled", !known);
@@ -482,8 +500,7 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     private void populate(AlchemyKnowledge knowledge) {
         burnView.setItemStackForSlot((short) 0, knowledge.lastBurn);
         var values = plugin.emcValues();
-        long cap = priceLimit == 0 ? Long.MAX_VALUE : priceLimit;
-        long ceiling = affordable ? Math.min(cap, knowledge.emc) : cap;
+        long ceiling = knowledge.affordableOnly ? knowledge.emc : Long.MAX_VALUE;
         var entries = knowledge.items.stream()
             .filter(id -> values.get(id) > 0 && values.get(id) <= ceiling && Item.getAssetMap().getAsset(id) != null)
             .map(id -> new Entry(id, itemName(id), values.get(id)))
@@ -517,15 +534,13 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
                 var grid = GRIDS.get(hovered.grid());
                 item = items[index];
                 size = grid.size;
-                int columns = hovered.grid() == TRADE ? tradeColumns : grid.columns;
-                int pitch = hovered.grid() == TRADE ? TRADE_PITCH : size + 4;
-                int column = index % columns;
-                if (hovered.grid() == TRADE && tradeColumns > VISIBLE_COLUMNS) column = VISIBLE_COLUMNS / 2;
+                int pitch = size + 4;
+                int column = index % grid.columns;
                 int left = grid.x;
                 if ((hovered.grid() == InventoryGestures.STORAGE || hovered.grid() == InventoryGestures.HOTBAR)
                     && !sections.containsKey(InventoryGestures.BACKPACK)) left = 16 + CENTERED_STORAGE_LEFT;
                 x = left + column * pitch;
-                y = grid.y + Math.min(grid.rows - 1, index / columns) * pitch;
+                y = grid.y + Math.min(grid.rows - 1, index / grid.columns) * pitch;
             }
         }
         String extra = "";
@@ -536,6 +551,10 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
                 default -> Transmutation.burnValue(item, plugin.emcValues());
             };
             extra = value > 0 ? EmcTooltips.lines(value, item.getQuantity()) : tr("Sem EMC", "No EMC");
+            if (hovered.grid() == TRADE || hovered.grid() == InventoryGestures.BACKPACK) {
+                tooltip.renderScrollable(ui, GRIDS.get(hovered.grid()).selector(), item, language, extra);
+                return;
+            }
         }
         tooltip.render(ui, item, language, x, y, size, 980, 714, extra);
     }
@@ -569,10 +588,6 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     private void markSave(Ref<EntityStore> ref, Store<EntityStore> store) {
         var player = store.getComponent(ref, Player.getComponentType());
         if (player != null) player.markNeedsSave();
-    }
-
-    private long limitSource(AlchemyKnowledge knowledge) {
-        return targetItem == null ? knowledge.returnCost : plugin.emcValues().get(targetItem);
     }
 
     private String itemName(String id) {

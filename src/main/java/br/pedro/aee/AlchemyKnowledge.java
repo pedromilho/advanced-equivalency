@@ -26,12 +26,16 @@ final class AlchemyKnowledge implements Component<EntityStore> {
         .append(new KeyedCodec<>("ReturnCost", Codec.LONG),
             (knowledge, cost) -> knowledge.returnCost = Math.max(0, cost), knowledge -> knowledge.returnCost)
         .add()
+        .append(new KeyedCodec<>("AffordableOnly", Codec.BOOLEAN),
+            (knowledge, value) -> knowledge.affordableOnly = value, knowledge -> knowledge.affordableOnly)
+        .add()
         .build();
 
     long emc;
     final Set<String> items = new HashSet<>();
     ItemStack lastBurn;
     long returnCost;
+    boolean affordableOnly;
 
     @Override
     public AlchemyKnowledge clone() {
@@ -40,6 +44,7 @@ final class AlchemyKnowledge implements Component<EntityStore> {
         copy.items.addAll(items);
         copy.lastBurn = lastBurn;
         copy.returnCost = returnCost;
+        copy.affordableOnly = affordableOnly;
         return copy;
     }
 }
