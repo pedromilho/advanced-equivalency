@@ -1,6 +1,6 @@
 # Advanced Equivalency
 
-An independent alchemy mod for **Hytale 0.7.7**, inspired by [Equivalent Exchange 2](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1282288-1-2-5-equivalent-exchange-2-v1-4-6-7).
+An independent alchemy mod for **Hytale 0.8.0**, inspired by [Equivalent Exchange 2](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1282288-1-2-5-equivalent-exchange-2-v1-4-6-7).
 
 - The **Transmutation Table** converts items into EMC and spends it to recreate learned items.
 - The **Transmutation Tablet** opens the same interface anywhere. Craft it at an Alchemist's Workbench Tier 2, then hold it and right-click to use your shared EMC balance and learned items.
@@ -17,7 +17,7 @@ Tooltips show the EMC per item and add **Stack EMC** for stacks of two or more i
 
 ## Build and install
 
-With JDK 25 on your PATH and the `HytaleServer.jar` from Hytale 0.7.7, run this command in PowerShell.
+With JDK 25 on your PATH and the `HytaleServer.jar` from Hytale 0.8.0, run this command in PowerShell.
 
 ```powershell
 .\build.ps1 -ServerJar 'path\to\HytaleServer.jar'
