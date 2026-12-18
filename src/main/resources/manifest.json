@@ -1,10 +1,10 @@
 {
   "Group": "Pedro",
   "Name": "Advanced Equivalency",
-  "Version": "1.1.0",
+  "Version": "1.1.1",
   "Description": "Alchemical storage and EMC transmutation for Hytale.",
   "Authors": [{ "Name": "mil" }],
   "Main": "br.pedro.aee.AdvancedEquivalencyPlugin",
-  "ServerVersion": "=0.8.2",
+  "ServerVersion": "=0.8.3",
   "IncludesAssetPack": true
 }
