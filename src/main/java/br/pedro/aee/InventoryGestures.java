@@ -1,7 +1,10 @@
 package br.pedro.aee;
 
+import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
+import com.hypixel.hytale.server.core.ui.ItemGridSlot;
+import com.hypixel.hytale.server.core.ui.Value;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -127,6 +130,27 @@ final class InventoryGestures {
     @SuppressWarnings("deprecation")
     private static ItemStack snapshot(ItemStack item) {
         return item == null ? null : item.withMetadata(item.getMetadata());
+    }
+
+    private static final Set<String> SLOT_STYLES = Set.of(
+        "SlotCommon", "SlotDeveloper", "SlotEpic", "SlotJunk", "SlotLegendary", "SlotRare", "SlotTool", "SlotUncommon");
+
+    static void setPreview(ItemGridSlot slot, ItemStack item) {
+        // CustomUI rejects QualityOverride, so render the effective quality on the slot instead.
+        slot.setItemStack(new ItemStack(item.getItemId(), item.getQuantity(),
+            item.getDurability(), item.getMaxDurability(), null));
+        int index = item.getQualityIndex();
+        if (index == item.getItem().getQualityIndex()) return;
+
+        var quality = ItemQuality.getAssetMap().getAsset(index);
+        String texture = quality == null ? null : quality.getSlotTexture();
+        String prefix = "UI/ItemQualities/Slots/";
+        if (texture == null || !texture.startsWith(prefix) || !texture.endsWith(".png")) return;
+        String style = texture.substring(prefix.length(), texture.length() - 4);
+        if (SLOT_STYLES.contains(style)) {
+            slot.setBackground(Value.ref("AdvancedEquivalency/Quality.ui", style));
+            slot.setSkipItemQualityBackground(true);
+        }
     }
 
     private boolean matches(Pickup source) {

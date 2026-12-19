@@ -32,7 +32,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.bson.BsonDocument;
 
 final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> {
     private static final BuilderCodec<InventoryInput> CODEC = BuilderCodec.builder(
@@ -265,7 +264,7 @@ final class AlchemicalChestPage extends InteractiveCustomUIPage<InventoryInput> 
                 var slot = new ItemGridSlot();
                 var stack = items[i];
                 if (!ItemStack.isEmpty(stack)) {
-                    slot.setItemStack(stack.withMetadata((BsonDocument) null));
+                    InventoryGestures.setPreview(slot, stack);
                     if (key == InventoryGestures.CHEST) {
                         used++;
                         boolean match = search.isEmpty() || matchesSearch(stack);

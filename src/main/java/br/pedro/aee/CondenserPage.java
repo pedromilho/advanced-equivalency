@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.bson.BsonDocument;
 
 final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
     private static final BuilderCodec<InventoryInput> CODEC = BuilderCodec.builder(
@@ -362,7 +361,7 @@ final class CondenserPage extends InteractiveCustomUIPage<InventoryInput> {
             var slots = new ItemGridSlot[items.length];
             for (int i = 0; i < items.length; i++) {
                 var slot = new ItemGridSlot();
-                if (!ItemStack.isEmpty(items[i])) slot.setItemStack(items[i].withMetadata((BsonDocument) null));
+                if (!ItemStack.isEmpty(items[i])) InventoryGestures.setPreview(slot, items[i]);
                 slot.setActivatable(true);
                 slots[i] = slot;
             }

@@ -39,7 +39,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.bson.BsonDocument;
 
 final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
     private static final BuilderCodec<InventoryInput> CODEC = BuilderCodec.builder(
@@ -466,7 +465,7 @@ final class TransmutationPage extends InteractiveCustomUIPage<InventoryInput> {
             for (int i = 0; i < items.length; i++) {
                 var stack = items[i];
                 var slot = new ItemGridSlot();
-                if (!ItemStack.isEmpty(stack)) slot.setItemStack(stack.withMetadata((BsonDocument) null));
+                if (!ItemStack.isEmpty(stack)) InventoryGestures.setPreview(slot, stack);
                 slot.setActivatable(true);
                 slots[i] = slot;
             }
